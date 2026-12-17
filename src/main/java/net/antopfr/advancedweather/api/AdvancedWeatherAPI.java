@@ -29,6 +29,22 @@ public final class AdvancedWeatherAPI {
         return WeatherManager.get(level).getForecast(level);
     }
 
+    /**
+     * Most likely weather {@code minutesAhead} real minutes from now (1200 ticks per minute),
+     * clamped to 1..1440. The same simulation as {@link #getForecast}'s 30-minute value, so
+     * {@code getOutlook(level, 30)} matches it. Confidence falls with distance.
+     */
+    public static WeatherOutlook getOutlook(ServerLevel level, int minutesAhead) {
+        return WeatherManager.get(level).getOutlook(level, minutesAhead);
+    }
+
+    /** {@link #getOutlook} for each of the given times, in the same order. */
+    public static List<WeatherOutlook> getOutlooks(ServerLevel level, int... minutesAhead) {
+        List<WeatherOutlook> outlooks = new java.util.ArrayList<>(minutesAhead.length);
+        for (int minutes : minutesAhead) outlooks.add(getOutlook(level, minutes));
+        return outlooks;
+    }
+
     public static List<WeatherTypes> getRecentHistory(ServerLevel level) {
         return WeatherManager.get(level).getRecentHistory(level);
     }

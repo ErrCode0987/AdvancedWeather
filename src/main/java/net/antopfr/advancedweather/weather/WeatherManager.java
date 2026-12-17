@@ -1,6 +1,7 @@
 package net.antopfr.advancedweather.weather;
 
 import net.antopfr.advancedweather.api.WeatherForecast;
+import net.antopfr.advancedweather.api.WeatherOutlook;
 import net.antopfr.advancedweather.api.event.WeatherChangeEvent;
 import net.antopfr.advancedweather.api.external.NominatimGeocoding;
 import net.antopfr.advancedweather.api.external.OpenMeteo;
@@ -128,6 +129,17 @@ public class WeatherManager extends SavedData {
         WeatherTransitionGraph.Outlook later = getOutlook(level);
         return new WeatherForecast(next.type(), ForecastConfidence.compute(next.weights(), a),
                 later.type(), later.confidence());
+    }
+
+    public static final int MAX_OUTLOOK_MINUTES = 1440;
+
+    public WeatherOutlook getOutlook(ServerLevel level, int minutesAhead) {
+        int minutes = Math.max(1, Math.min(MAX_OUTLOOK_MINUTES, minutesAhead));
+        WeatherTypes.Dimension dim = DimensionProfile.getDimension(level);
+        WeatherTransitionGraph.Outlook outlook = WeatherTransitionGraph.outlook(currentWeathers.get(dim),
+                Math.max(0, weatherTimers.get(dim)), minutes * 1200,
+                atmospheres.get(dim), dim, level, getRecentHistory(level));
+        return new WeatherOutlook(outlook.type(), outlook.confidence(), minutes);
     }
 
     private WeatherTransitionGraph.Outlook getOutlook(ServerLevel level) {
